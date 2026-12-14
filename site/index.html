@@ -162,9 +162,9 @@
 <section id="accuracy" class="section alt">
   <h2 class="section-title">Accuracy Study</h2>
   <p class="section-sub">
-    72 deliberately misspelled queries on the campus dictionary —
+    72 queries on the campus dictionary —
     single edits, transpositions, two/three-edit mistakes, difficult
-    neighbourhoods, and queries with no candidate within threshold.
+    neighbourhoods, and gibberish strings with no candidate within threshold.
     Percentage of queries where the true word appears in the top-k.
   </p>
 
@@ -179,9 +179,12 @@
     </table>
   </div>
   <p class="table-note">
-    All approaches reach 100% Top-5 on solvable queries. Banded DP loses
-    Top-1 accuracy only on three-edit queries (25% vs 50–62.5%) because its
-    threshold rejects far candidates — the trade-off for being ~1.9× faster.
+    All approaches match on every single-edit and two-edit query. On
+    three-edit queries the banded threshold (k = 3) rejects the true word
+    when its real distance is ≥ 4: Top-1 falls to 25% (vs 50–62.5%) and
+    Top-3 to 37.5% (vs 75%) — the price of being ~1.9× faster. Top-5 is
+    <b>not</b> guaranteed on crowded multi-edit neighbourhoods: Two-edit
+    reaches only 50% and Hard queries 62.5% for every approach.
   </p>
 </section>
 

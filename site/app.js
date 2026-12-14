@@ -220,14 +220,15 @@ function renderBenchmark() {
 
 const ACC = [
   // category, n, full1, len1, band1, full3, len3, band3
+  // Values computed from results/accuracy_details.csv (k = 3).
   ["Substitution",        10, 100, 100, 100, 100, 100, 100],
   ["Insertion",           10, 100, 100, 100, 100, 100, 100],
   ["Deletion",            10,  90,  90,  90, 100, 100, 100],
   ["Transposition",       10,  70,  70,  70, 100, 100, 100],
-  ["Two-edit",            10,  20,  20,  20,  90,  90,  90],
-  ["Three-edit",           8,  50,  62.5, 25, 87.5, 87.5, 87.5],
-  ["Hard / crowded",       8,  25,  25,  25, 87.5, 87.5, 87.5],
-  ["No candidate",         6,   0,   0,   0,   0,   0,   0],
+  ["Two-edit",            10,  20,  20,  20,  40,  40,  40 ],
+  ["Three-edit",           8,  50,  62.5, 25,  75,  75,  37.5],
+  ["Hard / crowded",       8,  25,  25,  25,  50,  50,  50 ],
+  ["No candidate",         6,   0,   0,   0,   0,   0,   0 ],
 ];
 
 /* init */
