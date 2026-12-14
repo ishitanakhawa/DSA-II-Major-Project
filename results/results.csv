@@ -1,0 +1,16 @@
+dictionary_size,input_characteristics,approach,queries,avg_total_seconds,ms_per_query,preprocess_peak_bytes,algorithm_peak_bytes,observations
+200,15 single-edit queries; word len 3-12; k=3,full_dp,15,0.0273,1.822,19979,3141,Exact distances for all words; highest O(N*L^2) time
+200,15 single-edit queries; word len 3-12; k=3,length_filter,15,0.022,1.464,19979,2826,Skips |dlen|>k; same exact full DP on survivors
+200,15 single-edit queries; word len 3-12; k=3,banded_dp,15,0.0145,0.967,19979,301,Fastest; DP memory is two rows only
+500,15 single-edit queries; word len 3-12; k=3,full_dp,15,0.0654,4.36,62029,5596,Exact distances for all words; highest O(N*L^2) time
+500,15 single-edit queries; word len 3-12; k=3,length_filter,15,0.0539,3.592,62029,5306,Skips |dlen|>k; same exact full DP on survivors
+500,15 single-edit queries; word len 3-12; k=3,banded_dp,15,0.0369,2.463,62029,323,Fastest; DP memory is two rows only
+1000,15 single-edit queries; word len 3-12; k=3,full_dp,15,0.1398,9.323,91576,12820,Exact distances for all words; highest O(N*L^2) time
+1000,15 single-edit queries; word len 3-12; k=3,length_filter,15,0.1088,7.25,91576,11498,Skips |dlen|>k; same exact full DP on survivors
+1000,15 single-edit queries; word len 3-12; k=3,banded_dp,15,0.0708,4.721,91576,323,Fastest; DP memory is two rows only
+2000,15 single-edit queries; word len 3-12; k=3,full_dp,15,0.2621,17.475,246937,24117,Exact distances for all words; highest O(N*L^2) time
+2000,15 single-edit queries; word len 3-12; k=3,length_filter,15,0.2068,13.789,246937,23522,Skips |dlen|>k; same exact full DP on survivors
+2000,15 single-edit queries; word len 3-12; k=3,banded_dp,15,0.1377,9.178,246937,501,Fastest; DP memory is two rows only
+4000,15 single-edit queries; word len 3-12; k=3,full_dp,15,0.4687,31.244,363218,176916,Exact distances for all words; highest O(N*L^2) time
+4000,15 single-edit queries; word len 3-12; k=3,length_filter,15,0.3631,24.204,363218,155370,Skips |dlen|>k; same exact full DP on survivors
+4000,15 single-edit queries; word len 3-12; k=3,banded_dp,15,0.2509,16.73,363218,693,Fastest; DP memory is two rows only

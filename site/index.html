@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA-72 · Spelling Suggestion Ranker</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="logo">DSA<span class="accent">·</span>72</span>
+    <div class="nav-links">
+      <a href="#demo">Live Demo</a>
+      <a href="#approaches">Approaches</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="#accuracy">Accuracy</a>
+      <a href="#findings">Findings</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <p class="kicker">DSA-II Major Project · Case Study 72</p>
+    <h1>Spelling Suggestion <span class="accent">Ranker</span></h1>
+    <p class="sub">
+      A campus-directory spell checker that ranks corrections by edit distance.
+      Three dynamic-programming approaches compared on the same workload —
+      measured, not guessed.
+    </p>
+    <div class="badges">
+      <span class="badge">1,545-word campus dictionary</span>
+      <span class="badge">87 correctness tests</span>
+      <span class="badge">72 accuracy queries</span>
+      <span class="badge">Dictionaries up to 4,000 words</span>
+    </div>
+    <a class="cta" href="#demo">Try the live demo ↓</a>
+  </div>
+</header>
+
+<section id="demo" class="section">
+  <h2 class="section-title">Live Demo</h2>
+  <p class="section-sub">
+    Type a misspelled word. All three algorithms run in your browser over the
+    real <code>dictionary.txt</code>, and you can see each approach's top-k
+    ranking plus measured runtime.
+  </p>
+
+  <div class="demo-controls">
+    <input id="query" type="text" value="mechnical" spellcheck="false"
+           placeholder="type a misspelled word…" autocomplete="off">
+    <label>top-k
+      <input id="topk" type="number" min="1" max="10" value="5">
+    </label>
+    <label>threshold
+      <input id="threshold" type="number" min="0" max="6" value="3">
+    </label>
+    <label class="check">
+      <input id="damerau" type="checkbox"> Damerau transpositions
+    </label>
+  </div>
+
+  <div class="results-grid">
+    <div class="result-card">
+      <h3>Full DP</h3>
+      <p class="approach-note">Exact distance for every word. No pruning.</p>
+      <ol class="sugg-list" id="res-full"></ol>
+      <p class="timing" id="time-full"></p>
+    </div>
+    <div class="result-card">
+      <h3>Length filter + DP</h3>
+      <p class="approach-note">Skips words with |Δlen| &gt; threshold.</p>
+      <ol class="sugg-list" id="res-len"></ol>
+      <p class="timing" id="time-len"></p>
+    </div>
+    <div class="result-card">
+      <h3>Banded DP</h3>
+      <p class="approach-note">Only computes the 2k+1 diagonal band.</p>
+      <ol class="sugg-list" id="res-band"></ol>
+      <p class="timing" id="time-band"></p>
+    </div>
+  </div>
+  <p class="demo-hint">
+    Try: <code>wrod</code>, <code>gitanjail</code>, <code>sharma</code>,
+    <code>aarv</code>, <code>xyzq</code>
+  </p>
+</section>
+
+<section id="approaches" class="section alt">
+  <h2 class="section-title">The Three Approaches</h2>
+  <p class="section-sub">
+    All approaches compute Levenshtein edit distance (insert = delete =
+    substitute = 1) between the query and every dictionary word, then rank by
+    (distance, alphabetical).
+  </p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-num">1</div>
+      <h3>Full DP</h3>
+      <p>Builds the complete (m+1)×(n+1) Levenshtein table for every
+      candidate word. The reference implementation — simplest and exact.</p>
+      <p class="complexity">Time <b>O(N·L²)</b> · Space <b>O(m·n)</b></p>
+    </div>
+    <div class="card">
+      <div class="card-num">2</div>
+      <h3>Length filter + DP</h3>
+      <p>Each edit changes length by at most 1, so any word with
+      |len(query) − len(word)| &gt; threshold cannot be within threshold.
+      One O(1) check skips it before running the same full DP.</p>
+      <p class="complexity">Time <b>O(N) + O(N′·L²)</b> · Space <b>O(m·n)</b></p>
+    </div>
+    <div class="card">
+      <div class="card-num">3</div>
+      <h3>Banded DP</h3>
+      <p>Any path leaving the diagonal band |i−j| &gt; k needs more than k
+      edits, so cells outside the band are treated as ∞. Only ~2k+1 cells
+      per row are computed, using two rolling rows.</p>
+      <p class="complexity">Time <b>O(N·L·k)</b> · Space <b>O(n)</b></p>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>Damerau transposition:</b> plain Levenshtein counts "ab"→"ba" as 2
+    edits. The optional Damerau flag counts an adjacent swap as 1 — supported
+    by Full DP and Length filter, but not by Banded DP (documented
+    limitation).
+  </div>
+</section>
+
+<section id="benchmark" class="section">
+  <h2 class="section-title">Benchmark Results</h2>
+  <p class="section-sub">
+    Average ms per query (mean of 3 repeats, k = 3, dictionary sizes 200–4,000).
+    Preprocessing is measured separately and excluded from algorithm time.
+  </p>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Runtime vs dictionary size</h3>
+      <div id="chart-runtime"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Peak algorithm memory vs dictionary size</h3>
+      <div id="chart-memory"></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Dict size</th><th>Full DP</th><th>Length filter</th>
+            <th>Banded DP</th><th>Banded speed-up</th></tr>
+      </thead>
+      <tbody id="bench-table"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="accuracy" class="section alt">
+  <h2 class="section-title">Accuracy Study</h2>
+  <p class="section-sub">
+    72 deliberately misspelled queries on the campus dictionary —
+    single edits, transpositions, two/three-edit mistakes, difficult
+    neighbourhoods, and queries with no candidate within threshold.
+    Percentage of queries where the true word appears in the top-k.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Query category</th><th>n</th>
+            <th>Full DP Top-1</th><th>Filter Top-1</th><th>Banded Top-1</th>
+            <th>Full DP Top-3</th><th>Filter Top-3</th><th>Banded Top-3</th></tr>
+      </thead>
+      <tbody id="acc-table"></tbody>
+    </table>
+  </div>
+  <p class="table-note">
+    All approaches reach 100% Top-5 on solvable queries. Banded DP loses
+    Top-1 accuracy only on three-edit queries (25% vs 50–62.5%) because its
+    threshold rejects far candidates — the trade-off for being ~1.9× faster.
+  </p>
+</section>
+
+<section id="findings" class="section">
+  <h2 class="section-title">Key Findings</h2>
+  <div class="cards findings">
+    <div class="card">
+      <h3>Banded DP wins on speed &amp; memory</h3>
+      <p>At N = 4,000: <b>16.73 ms/query</b> vs 31.24 ms (full DP) —
+      1.87× faster — and ~693 bytes of DP memory vs ~177 KB. It wins at
+      every dictionary size measured.</p>
+    </div>
+    <div class="card">
+      <h3>Length filter is a cheap middle ground</h3>
+      <p>~1.29× faster than full DP by skipping hopeless candidates with an
+      O(1) length check, with identical rankings to full DP whenever the
+      threshold is generous.</p>
+    </div>
+    <div class="card">
+      <h3>Thresholds have a real cost</h3>
+      <p>Banded DP returns nothing for queries whose true distance exceeds
+      k — by design. The report recommends banded DP with a full-DP
+      fallback for hopeless queries.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>
+    DSA-II Major Project · Case Study 72 · Spelling Suggestion Ranker<br>
+    Source: <code>src/spell_ranking.py</code> · Data:
+    <code>data/dictionary.txt</code> · Report: <code>report/REPORT.md</code>
+  </p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

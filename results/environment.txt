@@ -1,0 +1,12 @@
+DSA-72 benchmark environment
+========================================
+python: 3.14.3 (/Users/ishitanakhawa/DSA II_Major Project/.venv/bin/python)
+platform: macOS-26.6.2-arm64-arm-64bit-Mach-O
+machine: arm64
+processor: arm
+matplotlib: 3.11.2
+timestamp: 2026-12-11 23:59:50
+config: sizes=[200, 500, 1000, 2000, 4000], queries/size=15, threshold=3, top_k=5, repeats=3, seed=123
+notes: timing = average of repeats, measured without tracemalloc;
+memory = tracemalloc peak of ranking core on pre-cleaned words;
+dictionary preprocessing memory reported separately in CSV.
